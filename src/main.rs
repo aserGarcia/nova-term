@@ -7,8 +7,6 @@ use ratatui::crossterm::terminal::{
 };
 use ratatui::prelude::CrosstermBackend;
 
-use std::{env, error::Error, fs, io};
-
 fn main() -> color_eyre::Result<()> {
     color_eyre::install()?;
 
@@ -17,10 +15,10 @@ fn main() -> color_eyre::Result<()> {
     app.set_dir_files();
 
     enable_raw_mode()?;
-    let mut stdout = io::stdout();
+    let mut stdout = std::io::stdout();
     execute!(stdout, EnterAlternateScreen)?;
 
-    let mut backend = CrosstermBackend::new(stdout);
+    let backend = CrosstermBackend::new(stdout);
     let mut terminal = DefaultTerminal::new(backend)?;
     run_app(&app, &mut terminal)?;
 

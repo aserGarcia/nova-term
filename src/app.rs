@@ -1,9 +1,4 @@
-use std::{
-    env,
-    ffi::OsString,
-    fs::DirEntry,
-    path::{Path, PathBuf},
-};
+use std::{env, fs::DirEntry, path::PathBuf};
 
 pub struct App {
     pub current_dir: PathBuf,
@@ -36,7 +31,11 @@ impl App {
     }
 
     pub fn get_dir_name(&self) -> &str {
-        self.current_dir.file_name().unwrap().to_str().unwrap()
+        self.current_dir
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap_or("DirName Error")
     }
 
     pub fn get_dir_files(&self) -> Vec<String> {
@@ -44,10 +43,7 @@ impl App {
             .iter()
             .map(|s| {
                 let binding = s.file_name();
-                let name = match binding.to_str() {
-                    Some(n) => n,
-                    None => "FileName-Error",
-                };
+                let name = binding.to_str().unwrap_or_else(|| "FineName Error");
                 let mut type_label = match s.file_type() {
                     Ok(filetype) => {
                         if filetype.is_dir() {
@@ -58,7 +54,7 @@ impl App {
                             String::from("- ")
                         }
                     }
-                    Err(_) => String::from("U"),
+                    Err(_) => String::from("Unk"),
                 };
 
                 type_label.push_str(name);
