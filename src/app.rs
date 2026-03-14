@@ -1,41 +1,66 @@
-use std::{env, fs, path::Path};
+use std::{
+    env,
+    ffi::OsString,
+    fs::DirEntry,
+    path::{Path, PathBuf},
+};
 
 pub struct App {
-    pub current_dir: String,
-    pub dir_files: Vec<String>,
+    pub current_dir: PathBuf,
+    pub dir_files: Vec<DirEntry>,
 }
 
 impl App {
     pub fn new() -> App {
         App {
-            current_dir: String::new(),
+            current_dir: PathBuf::from(""),
             dir_files: Vec::new(),
         }
     }
 
     pub fn set_current_dir(&mut self) {
         if let Ok(dir) = env::current_dir() {
-            self.current_dir = dir.to_str().unwrap().to_string();
+            self.current_dir = dir;
         }
     }
 
     pub fn set_dir_files(&mut self) {
-        let path = Path::new(self.current_dir.as_str());
-        match fs::read_dir(path) {
+        match self.current_dir.read_dir() {
             Ok(entries) => {
                 self.dir_files = entries
                     .into_iter()
-                    .map(|r| {
-                        if let Ok(entry) = r {
-                            return entry.file_name().into_string().unwrap();
-                        }
-                        return String::new();
-                    })
+                    .filter(|r| r.is_ok())
+                    .map(|e| e.unwrap())
                     .collect();
             }
             Err(e) => {
                 println!("Error: {}", e);
             }
         }
+    }
+
+    pub fn get_dir_name(&self) -> &str {
+        self.current_dir.file_name().unwrap().to_str().unwrap()
+    }
+
+    pub fn get_dir_files(&self) -> Vec<String> {
+        self.dir_files
+            .iter()
+            .map(|s| {
+                let binding = s.file_name();
+                let name = binding.to_str().unwrap();
+                let filetype = s.file_type().unwrap();
+                let mut type_label = if filetype.is_dir() {
+                    String::from("🗀 ")
+                } else if filetype.is_file() {
+                    String::from("🗎 ")
+                } else {
+                    String::from("- ")
+                };
+
+                type_label.push_str(name);
+                type_label
+            })
+            .collect::<Vec<String>>()
     }
 }
