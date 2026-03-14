@@ -27,11 +27,7 @@ impl App {
     pub fn set_dir_files(&mut self) {
         match self.current_dir.read_dir() {
             Ok(entries) => {
-                self.dir_files = entries
-                    .into_iter()
-                    .filter(|r| r.is_ok())
-                    .map(|e| e.unwrap())
-                    .collect();
+                self.dir_files = entries.into_iter().filter_map(|r| r.ok()).collect();
             }
             Err(e) => {
                 println!("Error: {}", e);
@@ -48,14 +44,21 @@ impl App {
             .iter()
             .map(|s| {
                 let binding = s.file_name();
-                let name = binding.to_str().unwrap();
-                let filetype = s.file_type().unwrap();
-                let mut type_label = if filetype.is_dir() {
-                    String::from("🗀 ")
-                } else if filetype.is_file() {
-                    String::from("🗎 ")
-                } else {
-                    String::from("- ")
+                let name = match binding.to_str() {
+                    Some(n) => n,
+                    None => "FileName-Error",
+                };
+                let mut type_label = match s.file_type() {
+                    Ok(filetype) => {
+                        if filetype.is_dir() {
+                            String::from("🗀 ")
+                        } else if filetype.is_file() {
+                            String::from("🗎 ")
+                        } else {
+                            String::from("- ")
+                        }
+                    }
+                    Err(_) => String::from("U"),
                 };
 
                 type_label.push_str(name);
