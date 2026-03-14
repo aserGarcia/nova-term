@@ -7,15 +7,19 @@ pub struct App {
 
 impl App {
     pub fn new() -> App {
-        App {
+        let mut app = App {
             current_dir: PathBuf::from(""),
             dir_files: Vec::new(),
-        }
+        };
+        app.set_current_dir();
+        app.set_dir_files();
+        app
     }
 
     pub fn set_current_dir(&mut self) {
-        if let Ok(dir) = env::current_dir() {
-            self.current_dir = dir;
+        match env::current_dir() {
+            Ok(dir) => self.current_dir = dir,
+            Err(e) => println!("Error: {}", e),
         }
     }
 

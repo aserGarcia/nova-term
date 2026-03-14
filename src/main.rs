@@ -10,9 +10,7 @@ use ratatui::prelude::CrosstermBackend;
 fn main() -> color_eyre::Result<()> {
     color_eyre::install()?;
 
-    let mut app = App::new();
-    app.set_current_dir();
-    app.set_dir_files();
+    let app = App::new();
 
     enable_raw_mode()?;
     let mut stdout = std::io::stdout();
